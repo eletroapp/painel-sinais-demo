@@ -1,6 +1,6 @@
 // ======================= CONFIGURAÇÃO =======================
 // Cole aqui a URL do App da Web (a mesma do EA, termina em /exec)
-const URL_PLANILHA = 'https://script.google.com/macros/s/AKfycbxA8yvsAUsp_ni6PsFsXCbcXgR7CWkHu_uoZbZvd8rhJ-Gl6Of7KpnH1oXFOd8zpFj0/exec';
+const URL_PLANILHA = 'https://script.google.com/macros/s/AKfycbx99-xjImJGoPIuwlPOJTiiM9JsS2hhfYXWM1MsH7ZNgoLAdjKuQH3fo7v22kOq_52t/exec';
 const INTERVALO_MS = 10000;   // atualização automática (10 s)
 const MAX_LOG = 60;           // linhas mantidas no terminal
 // ============================================================
