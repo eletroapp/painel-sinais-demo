@@ -1,0 +1,40 @@
+:root{
+  --bg:#0b1220; --card:#121b2e; --borda:#223050; --txt:#e6edf7; --mut:#8fa0bf;
+  --verde:#34d399; --verm:#f87171; --azul:#60a5fa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.5}
+.container{max-width:1200px;margin:0 auto;padding:1.5rem 1rem}
+header h1{margin:0;font-size:1.6rem}
+.subtitle{margin:.25rem 0 1.5rem;color:var(--mut)}
+.panel-section{background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:1rem;margin-bottom:1.5rem}
+.panel-section h2{margin:0 0 .75rem;font-size:1.1rem}
+.table-responsive{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem;white-space:nowrap}
+th,td{padding:.55rem .7rem;text-align:left;border-bottom:1px solid var(--borda)}
+th{color:var(--mut);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:var(--card)}
+tbody tr:hover{background:rgba(96,165,250,.06)}
+td.status{white-space:normal;min-width:220px}
+.loading{text-align:center;color:var(--mut);padding:1.5rem}
+.badge{display:inline-block;padding:.1rem .55rem;border-radius:999px;font-size:.72rem;font-weight:700;background:rgba(143,160,191,.18)}
+.acao-compra{background:rgba(52,211,153,.18);color:var(--verde)}
+.acao-venda{background:rgba(248,113,113,.18);color:var(--verm)}
+.acao-fecha{background:rgba(96,165,250,.18);color:var(--azul)}
+tr.res-pos td.status{color:var(--verde)}
+tr.res-neg td.status{color:var(--verm)}
+.terminal-box{background:#050a14;border:1px solid var(--borda);border-radius:8px;padding:.75rem;height:260px;overflow-y:auto;font-family:Consolas,'Courier New',monospace;font-size:.8rem}
+.log-item{margin:.15rem 0;color:#9fb3d1}
+.log-pos{color:var(--verde)} .log-neg{color:var(--verm)}
+.disclaimer-box{background:var(--card);border:1px solid var(--borda);border-radius:12px;padding:1rem 1.25rem;color:var(--mut);font-size:.8rem}
+.disclaimer-box h3{margin:0 0 .5rem;color:var(--txt);font-size:.95rem}
+@media(max-width:640px){.container{padding:1rem .5rem} header h1{font-size:1.25rem}}
+
+/* ---- cartoes de status ---- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem}
+.card{background:#0e1626;border:1px solid var(--borda);border-radius:10px;padding:.7rem .9rem}
+.card .rot{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.card .val{font-size:1.25rem;font-weight:700;margin-top:.15rem}
+.card .sub{font-size:.72rem;color:var(--mut);margin-top:.1rem}
+.val.pos{color:var(--verde)} .val.neg{color:var(--verm)}
+.status-info{margin:.75rem 0 0;font-size:.78rem;color:var(--mut)}
+.status-info .on{color:var(--verde)} .status-info .off{color:var(--verm)}
