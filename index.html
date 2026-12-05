@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Sinais & Monitoramento Educacional</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="grafico.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Painel de Monitoramento & Sinais</h1>
+            <p class="subtitle">Ambiente Educacional e Simulado (Conta Demo)</p>
+        </header>
+
+        <!-- Abas -->
+        <nav class="ws-tabs" role="tablist" aria-label="Seções do painel">
+            <button type="button" role="tab" data-tab="painel" aria-selected="true">Painel</button>
+            <button type="button" role="tab" data-tab="grafico" aria-selected="false">Gráfico Wave Smooth</button>
+        </nav>
+
+        <!-- ABA 1: Painel (conteúdo original, sem alterações) -->
+        <div id="tab-painel">
+            <!-- Status da conta (enviado pelo EA) -->
+            <section class="panel-section">
+                <h2>Status da Conta Demo</h2>
+                <div id="status-cards" class="cards">
+                    <p class="loading">Aguardando status do EA...</p>
+                </div>
+                <p id="status-info" class="status-info"></p>
+            </section>
+
+            <!-- Tabela de Sinais Ativos -->
+            <section class="panel-section">
+                <h2>Sinais Ativos / Histórico Recente</h2>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Horário</th>
+                                <th>Ativo</th>
+                                <th>Ação</th>
+                                <th>Origem</th>
+                                <th>Preço Entrada</th>
+                                <th>Take Profit (TP)</th>
+                                <th>Stop Loss (SL)</th>
+                                <th>Status</th>
+                                <th>Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sinais-tabela">
+                            <tr>
+                                <td colspan="9" class="loading">Aguardando novos sinais da conta demo...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Área de Logs / Terminal do Robô (Visual Profissional) -->
+            <section class="panel-section">
+                <h2>Terminal / Log de Execução ao Vivo</h2>
+                <div id="terminal-log" class="terminal-box">
+                    <p class="log-item">[Sistema] Conectado ao painel educacional...</p>
+                    <p class="log-item">[Robô] Aguardando eventos do MetaTrader 5...</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ABA 2: Gráfico Wave Smooth -->
+        <section id="tab-grafico" class="panel-section" hidden>
+            <h2>Gráfico Wave Smooth <span id="ws-meta" class="ws-meta"></span></h2>
+            <div class="ws-bar">
+                <label>Período SHA<input type="number" id="ws-pHA" value="36" min="1"></label>
+                <label>EMA rápida<input type="number" id="ws-pF" value="10" min="1"></label>
+                <label>EMA lenta<input type="number" id="ws-pS" value="36" min="1"></label>
+                <label>Confirmação (velas)<input type="number" id="ws-pC" value="2" min="1"></label>
+                <label>Sombra máx. (%)<input type="number" id="ws-pT" value="10" min="0" max="100"></label>
+                <label class="ws-chk"><input type="checkbox" id="ws-fSh" checked>Filtro de sombra</label>
+                <label class="ws-chk"><input type="checkbox" id="ws-fEma" checked>Filtro de EMA</label>
+                <button type="button" id="ws-reload">Atualizar</button>
+                <span id="ws-src"></span>
+            </div>
+            <div class="ws-main">
+                <div id="ws-box"><canvas id="ws-cv" aria-label="Gráfico Wave Smooth"></canvas></div>
+                <aside class="ws-side">
+                    <h3>WAVE SMOOTH</h3>
+                    <div class="ws-row"><span>Ativo</span><b id="ws-sy">-</b></div>
+                    <div class="ws-row"><span>Timeframe</span><b id="ws-tf">-</b></div>
+                    <div class="ws-row"><span>Tendência SHA</span><b id="ws-s0">-</b></div>
+                    <div class="ws-row"><span>Regime EMA</span><b id="ws-s1">-</b></div>
+                    <div class="ws-row"><span>Confirmação</span><b id="ws-s2">-</b></div>
+                    <div class="ws-row"><span>Preço atual</span><b id="ws-s3">-</b></div>
+                    <div class="ws-row"><span>Último sinal</span><b id="ws-s4">-</b></div>
+                    <div class="ws-sig"><span style="color:#8d9bb8">Status do sinal</span><span id="ws-s5">AGUARDANDO</span></div>
+                </aside>
+            </div>
+            <div class="ws-legend">
+                <span><i style="background:#32cd32"></i>SHA alta</span>
+                <span><i style="background:#ff0000"></i>SHA baixa</span>
+                <span><i style="background:#1e90ff"></i>EMA rápida</span>
+                <span><i style="background:#ffa500"></i>EMA lenta</span>
+                <span>Roda do mouse: zoom · Arrastar: mover · Sinais só em velas fechadas</span>
+            </div>
+        </section>
+
+        <!-- Termo de Uso e Isenção (Disclaimer) -->
+        <footer class="disclaimer-box">
+            <h3>Aviso Legal e Termos Educacionais</h3>
+            <p><strong>1. Natureza Exclusivamente Educacional:</strong> Todos os sinais e dados exibidos neste painel são gerados a partir de uma CONTA DE DEMONSTRAÇÃO em ambiente simulado e possuem caráter estritamente didático.</p>
+            <p><strong>2. Isenção de Risco:</strong> O mercado financeiro envolve riscos. O desempenho simulado não garante resultados futuros em contas reais. Este projeto não constitui consultoria financeira ou recomendação de investimentos.</p>
+            <p><strong>3. Contribuição:</strong> O valor de colaboração destina-se unicamente à manutenção da infraestrutura tecnológica e servidores.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="grafico.js"></script>
+</body>
+</html>
