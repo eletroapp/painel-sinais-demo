@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Console de Trade — NZD/USD &amp; Mercado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --chassis: #0a0c0f;
+    --panel: #15181d;
+    --panel-raised: #1c2027;
+    --bezel: #262b33;
+    --bezel-light: #363c46;
+    --amber: #f0a202;
+    --amber-dim: #8a6108;
+    --green: #39d98a;
+    --red: #ff5c5c;
+    --text: #d7dbe0;
+    --text-dim: #7a828f;
+    --text-faint: #4a5058;
+    --font-display: 'Space Mono', monospace;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body{
+    margin: 0;
+    background: radial-gradient(ellipse at top, #14171c 0%, var(--chassis) 60%);
+    color: var(--text);
+    font-family: var(--font-body);
+    padding: 18px;
+    min-height: 100vh;
+  }
+
+  .wrap{ max-width: 980px; margin: 0 auto; }
+
+  /* ---- Top bezel ---- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px 20px; background: linear-gradient(180deg,var(--panel-raised),var(--panel));
+    border: 1px solid var(--bezel); border-radius: 10px; margin-bottom: 16px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand svg{ width:26px; height:26px; }
+  .brand-text{ font-family: var(--font-display); font-size: 14px; letter-spacing: 1px; color: var(--text); }
+  .brand-text small{ display:block; font-family: var(--font-body); font-size: 10px; color: var(--text-dim); letter-spacing: 1.5px; text-transform: uppercase; margin-top:2px; }
+
+  .market-led{ display:flex; align-items:center; gap:8px; font-size:11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+  .dot{ width:9px; height:9px; border-radius:50%; background: var(--text-faint); box-shadow: 0 0 0 2px rgba(0,0,0,0.3) inset; }
+  .dot.on{ background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.off{ background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+  .clock-row{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    padding: 10px 20px; background: linear-gradient(180deg,var(--panel-raised),var(--panel));
+    border: 1px solid var(--bezel); border-radius: 10px; margin-bottom: 16px;
+    font-size:12px; color: var(--text-dim);
+  }
+  .clock-row .agora{ letter-spacing: 0.5px; }
+  .clock-row .agora b{ color: var(--text); font-weight: 600; }
+  .clock-row .contagem{ display:flex; align-items:center; gap:8px; text-transform: uppercase; letter-spacing: 1px; }
+  .clock-row .contagem .rotulo{ color: var(--text-faint); }
+  .clock-row .contagem .valor{ font-family: var(--font-display); font-size: 14px; letter-spacing: 1px; }
+  .clock-row .contagem .valor.abrindo{ color: var(--amber); }
+  .clock-row .contagem .valor.fechando{ color: var(--green); }
+
+  /* ---- Cards ---- */
+  .panel{
+    background: linear-gradient(180deg,var(--panel-raised),var(--panel));
+    border: 1px solid var(--bezel);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    position: relative;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.03), 0 4px 14px rgba(0,0,0,0.35);
+  }
+  .panel::before, .panel::after{
+    content:""; position:absolute; top:8px; width:5px; height:5px; border-radius:50%;
+    background: radial-gradient(circle at 35% 35%, #55606d, #1a1d22); left:8px;
+  }
+  .panel::after{ left:auto; right:8px; }
+
+  .label{ font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); font-weight:600; margin-bottom:10px; display:block; }
+
+  /* ---- Key input ---- */
+  .key-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input[type="password"], input[type="text"]{
+    background: #0d0f13; border: 1px solid var(--bezel-light); color: var(--text);
+    padding: 9px 12px; border-radius: 6px; font-family: var(--font-body); font-size: 13px; width: 260px; max-width: 100%;
+  }
+  input:focus{ outline: none; border-color: var(--amber); }
+  .btn{
+    border:none; border-radius:6px; padding:9px 16px; font-family: var(--font-body); font-weight:600;
+    font-size:12px; cursor:pointer; letter-spacing:0.3px; transition: filter 0.15s, transform 0.05s;
+  }
+  .btn:active{ transform: translateY(1px); }
+  .btn:disabled{ opacity:0.4; cursor:not-allowed; }
+  .btn-amber{ background: var(--amber); color: #17120a; }
+  .btn-amber:hover:not(:disabled){ filter: brightness(1.12); }
+  .btn-ghost{ background: transparent; border:1px solid var(--bezel-light); color: var(--text); }
+  .btn-ghost:hover:not(:disabled){ border-color: var(--amber); color: var(--amber); }
+  .key-status{ font-size:11px; }
+  .key-status.ok{ color: var(--green); }
+  .key-status.warn{ color: var(--amber); }
+  .hint{ font-size: 11px; color: var(--text-faint); margin-top: 8px; line-height:1.5; }
+
+  /* ---- Symbol chips ---- */
+  .chip-group{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 12px; }
+  .chip{
+    background: #0d0f13; border: 1px solid var(--bezel-light); color: var(--text-dim);
+    padding: 8px 14px; border-radius: 20px; font-family: var(--font-display); font-size: 12px;
+    cursor: pointer; transition: all 0.15s; display:flex; align-items:center; gap:6px;
+  }
+  .chip:hover:not(.locked){ border-color: var(--amber); color: var(--text); }
+  .chip.active{ background: var(--amber); color:#17120a; border-color: var(--amber); font-weight:700; }
+  .chip.locked{ cursor:not-allowed; opacity:0.45; }
+  .chip .lock{ font-size:10px; }
+
+  /* ---- Readout ---- */
+  .readout-grid{ display:flex; gap:24px; flex-wrap:wrap; align-items:flex-end; }
+  .readout-main{ flex: 1; min-width: 220px; }
+  .symbol-name{ font-size: 13px; color: var(--text-dim); margin-bottom: 6px; }
+  .price-lcd{
+    font-family: var(--font-display); font-weight:700; font-size: 42px; color: var(--amber);
+    text-shadow: 0 0 12px rgba(240,162,2,0.45);
+    letter-spacing: 1px;
+  }
+  .price-lcd.err{ color: var(--red); text-shadow: 0 0 12px rgba(255,92,92,0.4); font-size: 20px; }
+  .change-row{ margin-top: 6px; font-family: var(--font-display); font-size: 14px; }
+  .change-row.up{ color: var(--green); }
+  .change-row.down{ color: var(--red); }
+  .stat-mini{ text-align:right; }
+  .stat-mini .label{ margin-bottom: 2px; }
+  .stat-mini .val{ font-family: var(--font-display); font-size: 14px; color: var(--text); }
+  .stats-strip{ display:flex; gap:22px; flex-wrap:wrap; }
+  .fonte-line{ font-size: 11px; color: var(--text-faint); margin-top: 12px; }
+
+  /* ---- Chart controls ---- */
+  .tf-row{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom: 12px; }
+  .tf-btn{
+    background: #0d0f13; border: 1px solid var(--bezel-light); color: var(--text-dim);
+    padding: 6px 12px; border-radius: 5px; font-family: var(--font-display); font-size: 11px; cursor:pointer;
+  }
+  .tf-btn:hover{ color: var(--text); border-color: var(--amber); }
+  .tf-btn.active{ background: var(--amber); color:#17120a; border-color:var(--amber); font-weight:700; }
+  .chart-controls{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom: 10px;}
+  select{
+    background: #0d0f13; border: 1px solid var(--bezel-light); color: var(--text);
+    padding: 6px 10px; border-radius: 5px; font-family: var(--font-body); font-size: 12px;
+  }
+  .scope-bg{
+    background-image:
+      linear-gradient(rgba(57,217,138,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(57,217,138,0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+    border-radius: 6px;
+    padding: 6px;
+    border: 1px solid var(--bezel);
+  }
+  canvas{ max-width:100%; }
+
+  /* ---- Trade plan ticket ---- */
+  .ticket{
+    font-family: var(--font-display); font-size: 13px; background: #0d0f13;
+    border: 1px dashed var(--bezel-light); border-radius: 6px; padding: 14px 16px;
+  }
+  .ticket-row{ display:flex; justify-content:space-between; padding: 5px 0; border-bottom: 1px dotted var(--bezel); }
+  .ticket-row:last-child{ border-bottom:none; }
+  .ticket-row .k{ color: var(--text-dim); }
+  .ticket-row .v{ color: var(--text); }
+  .ticket-row .v.buy{ color: var(--green); }
+  .ticket-row .v.sell{ color: var(--red); }
+  .ea-linha{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 14px; margin-top:10px; font-size:11px; color: var(--text-dim); }
+  .ea-linha select{ margin-left:6px; padding:4px 8px; font-size:11px; }
+  .btn-mini{ padding:3px 10px; font-size:11px; margin-left:6px; }
+  .disclaimer{ font-size: 11px; color: var(--text-faint); margin-top: 12px; line-height: 1.5; font-family: var(--font-body); }
+
+  @media (max-width: 560px){
+    .price-lcd{ font-size: 30px; }
+    .readout-grid{ flex-direction:column; align-items:flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="4" width="20" height="16" rx="2" stroke="#f0a202" stroke-width="1.5"/>
+        <path d="M4 15 L8 10 L11 13 L15 7 L20 12" stroke="#f0a202" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="brand-text">CONSOLE DE TRADE<small>instrumento multi-ativos</small></div>
+    </div>
+    <div class="market-led">
+      <span class="dot" id="dotMercado"></span>
+      <span id="statusMercado">verificando mercado…</span>
+    </div>
+  </div>
+
+  <div class="clock-row">
+    <div class="agora">Agora: <b id="relogioData">--/--/----</b> <b id="relogioHora">--:--:--</b></div>
+    <div class="contagem" id="contagemWrap">
+      <span class="rotulo" id="contagemRotulo">Forex abre em</span>
+      <span class="valor abrindo" id="contagemValor">--d --h --m --s</span>
+    </div>
+  </div>
+
+  <div class="panel" id="panelChave">
+    <span class="label">🔑 Chave Twelve Data</span>
+    <div class="key-row">
+      <input type="password" id="inputChave" placeholder="Cole sua API key">
+      <button class="btn btn-amber" onclick="salvarChave()">Salvar</button>
+      <span id="statusChave" class="key-status"></span>
+    </div>
+    <p class="hint">Salva só no localStorage deste navegador — nunca vai pro código-fonte nem sai daqui, exceto pra Twelve Data.</p>
+  </div>
+
+  <div class="panel">
+    <span class="label">Instrumento</span>
+    <div class="chip-group" id="chipsForex"></div>
+    <span class="label" style="margin-top:4px;">Cripto <span style="color:var(--text-faint); text-transform:none; letter-spacing:0;">(mercado 24/7)</span></span>
+    <div class="chip-group" id="chipsCripto"></div>
+    <span class="label" style="margin-top:4px;">B3 / Bovespa <span style="color:var(--text-faint); text-transform:none; letter-spacing:0;">(limitado pelo plano da API)</span></span>
+    <div class="chip-group" id="chipsB3"></div>
+  </div>
+
+  <div class="panel">
+    <div class="readout-grid">
+      <div class="readout-main">
+        <div class="symbol-name" id="symbolName">—</div>
+        <div class="price-lcd" id="precoLcd">⏳ ---.----</div>
+        <div class="change-row" id="changeRow"></div>
+      </div>
+      <div class="stats-strip">
+        <div class="stat-mini"><span class="label">Abertura</span><div class="val" id="statOpen">—</div></div>
+        <div class="stat-mini"><span class="label">Máxima</span><div class="val" id="statHigh">—</div></div>
+        <div class="stat-mini"><span class="label">Mínima</span><div class="val" id="statLow">—</div></div>
+        <div class="stat-mini"><span class="label">Fech. anterior</span><div class="val" id="statPrevClose">—</div></div>
+        <div class="stat-mini"><span class="label">Volume</span><div class="val" id="statVolume">—</div></div>
+      </div>
+    </div>
+    <div class="fonte-line" id="fonteLine"></div>
+  </div>
+
+  <div class="panel" id="panelIndicadores" style="display:none;">
+    <span class="label">Indicadores adicionais</span>
+    <div class="stats-strip">
+      <div class="stat-mini"><span class="label">RSI (14)</span><div class="val" id="statRsi">—</div></div>
+      <div class="stat-mini"><span class="label">Mín. 52 sem.</span><div class="val" id="stat52Low">—</div></div>
+      <div class="stat-mini"><span class="label">Máx. 52 sem.</span><div class="val" id="stat52High">—</div></div>
+      <div class="stat-mini"><span class="label">Vol. médio</span><div class="val" id="statAvgVolume">—</div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="chart-controls">
+      <div class="tf-row" id="tfRow"></div>
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <div class="tf-row" id="modoGraficoRow"></div>
+        <div>
+          <label class="label" style="display:inline; margin-right:6px;">Períodos</label>
+          <select id="selectPeriodos" onchange="montarTrade()">
+            <option value="20">20</option>
+            <option value="40" selected>40</option>
+            <option value="60">60</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="scope-bg">
+      <canvas id="graficoPreco" height="220"></canvas>
+    </div>
+    <div class="ea-linha">
+      <span id="eaResumo">Sinais do EA: aguardando o painel…</span>
+      <label>Horário do EA em<select id="selectFusoEA" onchange="mudarFusoEA()"><option value="-3">UTC−3</option><option value="-2">UTC−2</option><option value="-1">UTC−1</option><option value="0">UTC+0</option><option value="1">UTC+1</option><option value="2">UTC+2</option><option value="3">UTC+3</option></select></label>
+    </div>
+  </div>
+
+  <div class="panel">
+    <span class="label">Plano de Trade — <span id="tfEcho">—</span></span>
+    <div class="ticket" id="ticket">
+      <div class="ticket-row"><span class="k">Aguardando dados…</span></div>
+    </div>
+    <p class="disclaimer">⚠️ Entrada/stop/alvo calculados a partir do ATR(14) real do ativo no timeframe selecionado (via Twelve Data, com fallback local pelo método de Wilder quando a API falha) e da tendência recente de preço — não é uma recomendação de investimento nem um sinal validado por backtest. Os múltiplos de ATR (entrada 0.25×, stop 1×, alvo 2.5×) são parâmetros de referência; ajuste conforme sua própria gestão de risco. As setas e linhas tracejadas no gráfico (âmbar = entrada, verde = alvo, vermelho = saída/stop) refletem esse mesmo plano. Os sinais do EA (conta demo) aparecem como marcadores com contorno claro: triângulo verde = compra, triângulo vermelho = venda, losango = fechamento (verde com lucro, vermelho com prejuízo). Se ficarem deslocados no tempo, ajuste o fuso do servidor da corretora logo abaixo do gráfico. O RSI(14) e a faixa de 52 semanas são contexto adicional, não sinais de entrada isolados. Nos timeframes 2M e 3M, os candles são construídos agrupando candles reais de 1 minuto (a API não tem intervalo de 2/3 minutos nativo).</p>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-chart-financial@0.2.1/dist/chartjs-chart-financial.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3"></script>
+<script>
+  const API_BASE = "https://api.twelvedata.com";
+  const STORAGE_KEY = "twelvedata_api_key";
+
+  // ---- Catálogo de instrumentos (dentro do que o plano free da Twelve Data permite) ----
+  const FOREX = [
+    { id:"NZDUSD", label:"NZD/USD", symbol:"NZD/USD" },
+    { id:"EURUSD", label:"EUR/USD", symbol:"EUR/USD" },
+    { id:"GBPUSD", label:"GBP/USD", symbol:"GBP/USD" },
+    { id:"USDJPY", label:"USD/JPY", symbol:"USD/JPY" },
+    { id:"USDBRL", label:"USD/BRL", symbol:"USD/BRL" },
+    { id:"XAUUSD", label:"XAU/USD", symbol:"XAU/USD" },
+  ];
+
+  // Cripto: opera 24h por dia, 7 dias por semana — sem relógio de abertura/fechamento.
+  // BTC/USD confirmado como liberado no plano atual (exchange Binance).
+  const CRIPTO = [
+    { id:"BTCUSD", label:"BTC/USD", symbol:"BTC/USD" },
+  ];
+
+  // B3: no plano free da Twelve Data, apenas PETR4 é liberado como "trial symbol".
+  // Os demais exigem plano Grow+ — mantidos visíveis mas bloqueados, para não gerar
+  // uma requisição fadada a erro de permissão.
+  const B3 = [
+    { id:"PETR4", label:"PETR4", symbol:"PETR4", locked:false },
+    { id:"VALE3", label:"VALE3", symbol:"VALE3", locked:true },
+    { id:"ITUB4", label:"ITUB4", symbol:"ITUB4", locked:true },
+    { id:"BBAS3", label:"BBAS3", symbol:"BBAS3", locked:true },
+    { id:"ABEV3", label:"ABEV3", symbol:"ABEV3", locked:true },
+  ];
+
+  // Obs.: a Twelve Data não tem intervalo nativo de 2 ou 3 minutos (só oferece "1min").
+  // Pra 2M e 3M, buscamos candles de 1 minuto reais e agrupamos no cliente (agruparCandles),
+  // então o candle de "2M" é de fato Open do 1º minuto + High/Low máx./mín. dos 2 minutos +
+  // Close do 2º minuto — dado real, só remontado localmente.
+  const TIMEFRAMES = [
+    { id:"1min",  label:"1M",  interval:"1min", agrupar:1 },
+    { id:"2min",  label:"2M",  interval:"1min", agrupar:2, titulo:"2 minutos (candles de 1 min agrupados)" },
+    { id:"3min",  label:"3M",  interval:"1min", agrupar:3, titulo:"3 minutos (candles de 1 min agrupados)" },
+    { id:"5min",  label:"5M",  interval:"5min" },
+    { id:"15min", label:"15M", interval:"15min" },
+    { id:"1h",    label:"1H",  interval:"1h" },
+    { id:"4h",    label:"4H",  interval:"4h" },
+    { id:"1day",  label:"1D",  interval:"1day" },
+    { id:"1week", label:"1S",  interval:"1week" },
+  ];
+
+  // Plano de trade calculado a partir do ATR real (Average True Range) do ativo/timeframe,
+  // em vez de percentuais fixos: a entrada usa uma fração do ATR como buffer de confirmação,
+  // o stop usa 1x ATR, e o alvo usa um múltiplo pra manter uma relação risco/retorno de referência.
+  const ATR_PERIOD = 14;
+  const ATR_CONFIG = { entradaMult: 0.25, stopMult: 1.0, alvoMult: 2.5 };
+
+  // ---- ATR calculado localmente (método clássico de Wilder) ----
+  // A Twelve Data (assim como a esmagadora maioria das plataformas — MT5, TradingView,
+  // TA-Lib) usa o método de suavização original de J. Welles Wilder para o ATR, e não
+  // uma média móvel simples. É diferente de uma SMA comum de True Range:
+  //
+  //   True Range (TR) de cada candle = maior valor entre:
+  //     a) máxima atual − mínima atual
+  //     b) |máxima atual − fechamento anterior|
+  //     c) |mínima atual  − fechamento anterior|
+  //
+  //   Primeiro ATR (candle nº = período) = média aritmética simples dos TR anteriores
+  //   ATR atual = (ATR anterior × (período − 1) + TR atual) / período
+  //
+  // Essa suavização recursiva pondera fortemente o valor anterior (13/14 partes) e dá
+  // pouco peso ao candle mais novo (1/14) — é o que faz o ATR "correto" ser mais lento e
+  // estável que uma média simples de TR, e é o que replicamos aqui pra bater com a Twelve Data.
+  // Calculamos a série inteira (não só o último valor) porque isso nos dá o dado necessário
+  // pra desenhar as setas e ainda serve de fallback caso a API do indicador falhe ou fique
+  // fora do ar — sem cair num "1% fixo" impreciso como antes.
+  function calcularATRWilder(valores, periodo = ATR_PERIOD){
+    if(!Array.isArray(valores) || valores.length < periodo + 1) return { serie: [], atual: null };
+
+    const tr = new Array(valores.length).fill(null);
+    for(let i = 0; i < valores.length; i++){
+      const h = parseFloat(valores[i].high);
+      const l = parseFloat(valores[i].low);
+      if(i === 0){
+        tr[i] = h - l;
+        continue;
+      }
+      const c1 = parseFloat(valores[i - 1].close);
+      tr[i] = Math.max(h - l, Math.abs(h - c1), Math.abs(l - c1));
+    }
+
+    const serie = new Array(valores.length).fill(null);
+    // Primeira leitura do ATR = SMA simples dos primeiros "periodo" TRs (índices 0..periodo-1)
+    let somaInicial = 0;
+    for(let i = 0; i < periodo; i++) somaInicial += tr[i];
+    let atrAnterior = somaInicial / periodo;
+    serie[periodo - 1] = atrAnterior;
+
+    // Da barra "periodo" em diante, suavização recursiva de Wilder
+    for(let i = periodo; i < valores.length; i++){
+      atrAnterior = (atrAnterior * (periodo - 1) + tr[i]) / periodo;
+      serie[i] = atrAnterior;
+    }
+
+    return { serie, atual: serie[serie.length - 1] };
+  }
+
+  let estado = {
+    ativo: FOREX[0],
+    timeframe: TIMEFRAMES[4], // 15min default
+    modoGrafico: "candle",    // "candle" ou "line"
+  };
+  let graficoAtual = null;
+  let ultimoResultado = null; // cache do último { valores, dec } pra alternar candle/linha sem refetch
+
+  // ---- Horário de mercado ----
+  // A Twelve Data (plano free) às vezes devolve "is_market_open" desatualizado/errado
+  // para Forex nos fins de semana (fica preso no valor da última sessão antes do
+  // fechamento). Por isso calculamos o horário real do Forex por conta própria e só
+  // confiamos no campo da API para ativos de bolsa (B3), que têm pregão fixo.
+  // Forex opera de domingo 22h UTC até sexta 22h UTC (aprox. Nova Zelândia abrindo /
+  // Nova York fechando), ficando fechado o resto do sábado e o início do domingo.
+  function isForexAberto(){
+    const agora = new Date();
+    const dia = agora.getUTCDay();   // 0=domingo ... 6=sábado
+    const hora = agora.getUTCHours();
+    if(dia === 6) return false;                 // sábado inteiro fechado
+    if(dia === 0 && hora < 22) return false;     // domingo antes das 22h UTC, fechado
+    if(dia === 5 && hora >= 22) return false;    // sexta a partir das 22h UTC, fechado
+    return true;
+  }
+  function ehForex(ativo){ return FOREX.some(f => f.id === ativo.id); }
+  function ehCripto(ativo){ return CRIPTO.some(c => c.id === ativo.id); }
+
+  // Retorna { aberto, proxima } — se o mercado está aberto agora e o instante (Date,
+  // em UTC) da próxima virada (próximo fechamento se aberto, próxima abertura se fechado).
+  function proximaTransicaoForex(agora){
+    const dia = agora.getUTCDay();   // 0=domingo ... 6=sábado
+    const hora = agora.getUTCHours();
+    let aberto;
+    if(dia === 6) aberto = false;
+    else if(dia === 0 && hora < 22) aberto = false;
+    else if(dia === 5 && hora >= 22) aberto = false;
+    else aberto = true;
+
+    function proximoDiaHoraUTC(diaAlvo, horaAlvo){
+      const d = new Date(agora);
+      d.setUTCHours(horaAlvo, 0, 0, 0);
+      let diffDias = (diaAlvo - d.getUTCDay() + 7) % 7;
+      if(diffDias === 0 && d.getTime() <= agora.getTime()) diffDias = 7;
+      d.setUTCDate(d.getUTCDate() + diffDias);
+      return d;
+    }
+
+    // Aberto -> próxima virada é o fechamento de sexta 22h UTC.
+    // Fechado -> próxima virada é a abertura de domingo 22h UTC.
+    const proxima = aberto ? proximoDiaHoraUTC(5, 22) : proximoDiaHoraUTC(0, 22);
+    return { aberto, proxima };
+  }
+
+  function formatarContagem(ms){
+    if(ms < 0) ms = 0;
+    const totalSeg = Math.floor(ms / 1000);
+    const d = Math.floor(totalSeg / 86400);
+    const h = Math.floor((totalSeg % 86400) / 3600);
+    const m = Math.floor((totalSeg % 3600) / 60);
+    const s = totalSeg % 60;
+    return `${d}d ${String(h).padStart(2,"0")}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`;
+  }
+
+  function atualizarRelogio(){
+    const agora = new Date();
+
+    document.getElementById("relogioData").innerText = agora.toLocaleDateString("pt-BR");
+    document.getElementById("relogioHora").innerText = agora.toLocaleTimeString("pt-BR");
+
+    const contagemWrap = document.getElementById("contagemWrap");
+    const rotuloEl = document.getElementById("contagemRotulo");
+    const valorEl = document.getElementById("contagemValor");
+
+    // O contador só faz sentido pra Forex (B3 tem pregão à parte e não calculamos aqui).
+    if(!ehForex(estado.ativo)){
+      contagemWrap.style.display = "none";
+      return;
+    }
+    contagemWrap.style.display = "flex";
+
+    const { aberto, proxima } = proximaTransicaoForex(agora);
+    const restante = proxima.getTime() - agora.getTime();
+
+    rotuloEl.innerText = aberto ? "Forex fecha em" : "Forex abre em";
+    valorEl.innerText = formatarContagem(restante);
+    valorEl.className = "valor " + (aberto ? "fechando" : "abrindo");
+  }
+
+  setInterval(atualizarRelogio, 1000);
+  atualizarRelogio();
+
+  // ---- Chave ----
+  function getChave(){ return localStorage.getItem(STORAGE_KEY) || ""; }
+  function salvarChave(){
+    const valor = document.getElementById("inputChave").value.trim();
+    const statusEl = document.getElementById("statusChave");
+    if(!valor){ statusEl.className="key-status warn"; statusEl.innerText="Digite uma chave."; return; }
+    localStorage.setItem(STORAGE_KEY, valor);
+    document.getElementById("inputChave").value = "";
+    statusEl.className="key-status ok"; statusEl.innerText="✅ Chave salva.";
+    montarTrade();
+  }
+  function atualizarStatusChave(){
+    const statusEl = document.getElementById("statusChave");
+    if(getChave()){ statusEl.className="key-status ok"; statusEl.innerText="✅ Chave configurada."; }
+    else{ statusEl.className="key-status warn"; statusEl.innerText="⚠️ Nenhuma chave salva."; }
+  }
+
+  // ---- Render de chips ----
+  function renderChips(){
+    const cf = document.getElementById("chipsForex");
+    const cb = document.getElementById("chipsB3");
+    const cc = document.getElementById("chipsCripto");
+    cf.innerHTML = FOREX.map(f => chipHtml(f)).join("");
+    cc.innerHTML = CRIPTO.map(c => chipHtml(c)).join("");
+    cb.innerHTML = B3.map(f => chipHtml(f)).join("");
+  }
+  function chipHtml(item){
+    const active = item.id === estado.ativo.id ? "active" : "";
+    const locked = item.locked ? "locked" : "";
+    const lockIcon = item.locked ? '<span class="lock" title="Requer plano Grow+ da Twelve Data">🔒</span>' : "";
+    return `<div class="chip ${active} ${locked}" onclick="selecionarAtivo('${item.id}')" ${item.locked ? `title="Requer plano Grow+ da Twelve Data para B3"` : ""}>${item.label}${lockIcon}</div>`;
+  }
+  function selecionarAtivo(id){
+    const item = [...FOREX, ...CRIPTO, ...B3].find(x => x.id === id);
+    if(!item || item.locked) return;
+    estado.ativo = item;
+    renderChips();
+    montarTrade();
+  }
+
+  function renderTfButtons(){
+    const row = document.getElementById("tfRow");
+    row.innerHTML = TIMEFRAMES.map(tf => {
+      const active = tf.id === estado.timeframe.id ? "active" : "";
+      const tit = tf.titulo ? `title="${tf.titulo}"` : "";
+      return `<div class="tf-btn ${active}" ${tit} onclick="selecionarTimeframe('${tf.id}')">${tf.label}</div>`;
+    }).join("");
+  }
+  function selecionarTimeframe(id){
+    estado.timeframe = TIMEFRAMES.find(t => t.id === id);
+    renderTfButtons();
+    montarTrade();
+  }
+
+  function renderModoGraficoButtons(){
+    const row = document.getElementById("modoGraficoRow");
+    const modos = [ {id:"candle", label:"🕯️ Candles"}, {id:"line", label:"📈 Linha"} ];
+    row.innerHTML = modos.map(m => {
+      const active = m.id === estado.modoGrafico ? "active" : "";
+      return `<div class="tf-btn ${active}" onclick="selecionarModoGrafico('${m.id}')">${m.label}</div>`;
+    }).join("");
+  }
+  function selecionarModoGrafico(modo){
+    estado.modoGrafico = modo;
+    renderModoGraficoButtons();
+    // Redesenha com os últimos dados já em memória, sem precisar bater na API de novo.
+    if(ultimoResultado) desenharGrafico(ultimoResultado.valores, ultimoResultado.dec);
+  }
+
+  function decimaisPara(preco){
+    if(preco >= 100) return 2;
+    if(preco >= 10) return 3;
+    return 4;
+  }
+
+  // Agrupa N candles consecutivos (já em ordem cronológica ascendente) em 1 só,
+  // preservando Open do primeiro, Close do último, High máx. e Low mín. do grupo,
+  // e somando o volume. Agrupa de trás pra frente pra garantir que o candle mais
+  // recente (o que importa pro plano de trade) fique sempre completo; um grupo
+  // parcial pode sobrar só no início (dado mais antigo, menos relevante).
+  function agruparCandles(valores, grupo){
+    if(!grupo || grupo <= 1) return valores;
+    const resultado = [];
+    for(let i = valores.length; i > 0; i -= grupo){
+      const inicio = Math.max(0, i - grupo);
+      const fatia = valores.slice(inicio, i);
+      if(fatia.length === 0) continue;
+      resultado.unshift({
+        datetime: fatia[0].datetime,
+        open: fatia[0].open,
+        high: Math.max(...fatia.map(v => parseFloat(v.high))),
+        low: Math.min(...fatia.map(v => parseFloat(v.low))),
+        close: fatia[fatia.length - 1].close,
+        volume: fatia.reduce((soma, v) => soma + (parseFloat(v.volume) || 0), 0),
+      });
+    }
+    return resultado;
+  }
+
+  async function carregarDados(){
+    const chave = getChave();
+    const precoEl = document.getElementById("precoLcd");
+    const changeEl = document.getElementById("changeRow");
+    const fonteEl = document.getElementById("fonteLine");
+    const nomeEl = document.getElementById("symbolName");
+
+    nomeEl.innerText = estado.ativo.label + " · " + estado.timeframe.label;
+
+    if(!chave){
+      precoEl.className = "price-lcd err";
+      precoEl.innerText = "Configure sua chave acima";
+      changeEl.innerText = "";
+      return null;
+    }
+
+    precoEl.className = "price-lcd";
+    precoEl.innerText = "⏳ ---.----";
+    changeEl.innerText = "";
+    fonteEl.innerText = "";
+
+    try {
+      // Quote: preço, variação, OHLC do dia e status do mercado numa única chamada
+      const urlQuote = `${API_BASE}/quote?symbol=${encodeURIComponent(estado.ativo.symbol)}&apikey=${encodeURIComponent(chave)}`;
+      const respQuote = await fetch(urlQuote, { cache:"no-store" });
+      const q = await respQuote.json();
+      if(q.status === "error" || q.code) throw new Error(q.message || "Erro na Twelve Data");
+
+      const preco = parseFloat(q.close);
+      const variacao = parseFloat(q.change);
+      const variacaoPct = parseFloat(q.percent_change);
+      const dec = decimaisPara(preco);
+
+      precoEl.innerText = preco.toFixed(dec) + (q.currency ? " " + q.currency : "");
+
+      const subiu = variacao >= 0;
+      changeEl.className = "change-row " + (subiu ? "up" : "down");
+      changeEl.innerText = (subiu ? "▲ +" : "▼ ") + variacao.toFixed(dec) + "  (" + (subiu ? "+" : "") + variacaoPct.toFixed(2) + "%)";
+
+      document.getElementById("statOpen").innerText = parseFloat(q.open).toFixed(dec);
+      document.getElementById("statHigh").innerText = parseFloat(q.high).toFixed(dec);
+      document.getElementById("statLow").innerText = parseFloat(q.low).toFixed(dec);
+
+      // Fech. anterior e volume já vêm de graça na mesma chamada /quote — sem custo extra de API.
+      document.getElementById("statPrevClose").innerText = q.previous_close ? parseFloat(q.previous_close).toFixed(dec) : "—";
+      document.getElementById("statVolume").innerText = q.volume ? Number(q.volume).toLocaleString("pt-BR") : "—";
+
+      // Faixa de 52 semanas também vem embutida no /quote (campo fifty_two_week).
+      const painelIndicadores = document.getElementById("panelIndicadores");
+      if(q.fifty_two_week && q.fifty_two_week.low && q.fifty_two_week.high){
+        painelIndicadores.style.display = "";
+        document.getElementById("stat52Low").innerText = parseFloat(q.fifty_two_week.low).toFixed(dec);
+        document.getElementById("stat52High").innerText = parseFloat(q.fifty_two_week.high).toFixed(dec);
+      } else {
+        document.getElementById("stat52Low").innerText = "—";
+        document.getElementById("stat52High").innerText = "—";
+      }
+      document.getElementById("statAvgVolume").innerText = q.average_volume ? Number(q.average_volume).toLocaleString("pt-BR") : "—";
+
+      const dotEl = document.getElementById("dotMercado");
+      const statusMercadoEl = document.getElementById("statusMercado");
+      // Forex: horário calculado localmente; Cripto: sempre aberto (24/7); B3: campo da API.
+      const aberto = ehCripto(estado.ativo) ? true : (ehForex(estado.ativo) ? isForexAberto() : (q.is_market_open === true));
+      dotEl.className = "dot " + (aberto ? "on" : "off");
+      statusMercadoEl.innerText = (q.exchange || estado.ativo.label) + " · " + (aberto ? "mercado aberto" : "mercado fechado");
+
+      fonteEl.innerText = "Fonte: Twelve Data • " + (q.datetime || "") + " • atualizado " + new Date().toLocaleTimeString();
+
+      // Histórico pro gráfico. Timeframes 2M/3M usam o intervalo de 1 minuto real da API
+      // (Twelve Data não tem "2min"/"3min" nativo) e são agrupados no cliente logo abaixo.
+      const periodos = parseInt(document.getElementById("selectPeriodos").value, 10);
+      const agrupar = estado.timeframe.agrupar || 1;
+      const outputsizeReal = periodos * agrupar;
+      const urlHist = `${API_BASE}/time_series?symbol=${encodeURIComponent(estado.ativo.symbol)}&interval=${estado.timeframe.interval}&outputsize=${outputsizeReal}&timezone=${encodeURIComponent(FUSO_NAVEGADOR)}&apikey=${encodeURIComponent(chave)}`;
+      const respHist = await fetch(urlHist, { cache:"no-store" });
+      const hist = await respHist.json();
+      if(hist.status === "error" || hist.code) throw new Error(hist.message || "Erro no histórico");
+
+      let valores = (hist.values || []).slice().reverse();
+      if(agrupar > 1) valores = agruparCandles(valores, agrupar);
+      ultimoResultado = { valores, dec };
+      anotacoesATR = {};
+      desenharGrafico(valores, dec);
+
+      // ATR local (Wilder), calculado a partir dos mesmos candles OHLC já baixados —
+      // não depende de request extra e serve tanto de validação quanto de fallback preciso.
+      const { atual: atrLocal } = calcularATRWilder(valores, ATR_PERIOD);
+
+      // ATR (14) e RSI (14) no mesmo intervalo real da API — usados pra dimensionar
+      // o plano de trade e pra dar um leitura extra de força/exaustão de tendência.
+      let atr = null, atrApi = null, rsi = null;
+      try {
+        const urlAtr = `${API_BASE}/atr?symbol=${encodeURIComponent(estado.ativo.symbol)}&interval=${estado.timeframe.interval}&time_period=${ATR_PERIOD}&apikey=${encodeURIComponent(chave)}`;
+        const respAtr = await fetch(urlAtr, { cache:"no-store" });
+        const dadosAtr = await respAtr.json();
+        if(!(dadosAtr.status === "error" || dadosAtr.code)){
+          const ultimoAtr = (dadosAtr.values || [])[0];
+          if(ultimoAtr) atrApi = parseFloat(ultimoAtr.atr);
+        }
+      } catch(erroAtr){
+        console.warn("ATR da API indisponível, usando ATR local (Wilder) como fallback:", erroAtr.message);
+      }
+      // Preferência: ATR real da Twelve Data quando disponível (fonte oficial do dado);
+      // se a API falhar, cai no nosso cálculo local (Wilder) em vez do fallback percentual —
+      // muito mais preciso, já que segue a mesma metodologia.
+      atr = (typeof atrApi === "number" && !isNaN(atrApi)) ? atrApi : atrLocal;
+      try {
+        const urlRsi = `${API_BASE}/rsi?symbol=${encodeURIComponent(estado.ativo.symbol)}&interval=${estado.timeframe.interval}&time_period=14&apikey=${encodeURIComponent(chave)}`;
+        const respRsi = await fetch(urlRsi, { cache:"no-store" });
+        const dadosRsi = await respRsi.json();
+        if(!(dadosRsi.status === "error" || dadosRsi.code)){
+          const ultimoRsi = (dadosRsi.values || [])[0];
+          if(ultimoRsi) rsi = parseFloat(ultimoRsi.rsi);
+        }
+      } catch(erroRsi){
+        console.warn("RSI indisponível:", erroRsi.message);
+      }
+      document.getElementById("statRsi").innerText = (typeof rsi === "number" && !isNaN(rsi)) ? rsi.toFixed(1) : "—";
+      if(q.fifty_two_week && q.fifty_two_week.low && q.fifty_two_week.high) painelIndicadores.style.display = "";
+
+      return { preco, dec, valores, atr, atrApi, atrLocal, rsi };
+    } catch(erro){
+      precoEl.className = "price-lcd err";
+      precoEl.innerText = "❌ " + erro.message;
+      changeEl.innerText = "";
+      console.error(erro);
+      return null;
+    }
+  }
+
+  // Unidade do eixo de tempo do gráfico, de acordo com o timeframe selecionado
+  // (a escala "time" do Chart.js formata os rótulos sozinha a partir disso).
+  function unidadeTempoPara(intervalo){
+    if(intervalo.endsWith("min")) return "minute";
+    if(intervalo.endsWith("h")) return "hour";
+    if(intervalo === "1day") return "day";
+    if(intervalo === "1week") return "week";
+    if(intervalo === "1month") return "month";
+    return "day";
+  }
+
+  function desenharGrafico(valores, dec){
+    const canvas = document.getElementById("graficoPreco");
+    if(graficoAtual) graficoAtual.destroy();
+
+    const unidade = unidadeTempoPara(estado.timeframe.interval);
+    const eixoX = {
+      type: "time",
+      time: { unit: unidade },
+      ticks: { color:"#7a828f", maxTicksLimit:6, font:{family:"Space Mono", size:9} },
+      grid: { color:"rgba(255,255,255,0.04)" }
+    };
+    const eixoY = {
+      ticks: { color:"#7a828f", callback:v=>v.toFixed(dec), font:{family:"Space Mono", size:9} },
+      grid: { color:"rgba(255,255,255,0.04)" }
+    };
+
+    if(estado.modoGrafico === "candle"){
+      const dadosCandle = valores.map(v => ({
+        x: new Date(v.datetime).getTime(),
+        o: parseFloat(v.open),
+        h: parseFloat(v.high),
+        l: parseFloat(v.low),
+        c: parseFloat(v.close),
+      }));
+      graficoAtual = new Chart(canvas, {
+        type: "candlestick",
+        data: { datasets: [{ label: estado.ativo.label, data: dadosCandle }] },
+        options: {
+          plugins: { legend: { display:false }, annotation: { annotations: {} } },
+          scales: { x: eixoX, y: eixoY }
+        }
+      });
+    } else {
+      const dadosLinha = valores.map(v => ({ x: new Date(v.datetime).getTime(), y: parseFloat(v.close) }));
+      graficoAtual = new Chart(canvas, {
+        type: "line",
+        data: {
+          datasets: [{
+            data: dadosLinha,
+            borderColor: "#f0a202",
+            backgroundColor: "rgba(240,162,2,0.08)",
+            fill: true,
+            pointRadius: 0,
+            borderWidth: 1.5,
+            tension: 0.15,
+          }]
+        },
+        options: {
+          plugins: { legend: { display:false }, annotation: { annotations: {} } },
+          scales: { x: eixoX, y: eixoY }
+        }
+      });
+    }
+    aplicarAnotacoes();
+  }
+
+  // ---- Indicador ATR visual: setas + linhas indicando entrada, alvo e saída (stop) ----
+  // Desenhado por cima do gráfico via chartjs-plugin-annotation, reaproveitando o mesmo
+  // plano (entrada/stop/alvo) calculado a partir do ATR em montarPlano — a "seta" que
+  // aponta pra cima ou pra baixo já reflete a tendência do ativo/timeframe selecionado.
+  function desenharSetasATR(plano){
+    if(!graficoAtual) return;
+    const { entrada, stop, alvo, direcao, corDir, dec, ultimoX, preco } = plano;
+    const comprado = direcao === "COMPRA";
+    const corEntrada = "#f0a202";
+    const corAlvo = "#39d98a";
+    const corSaida = "#ff5c5c";
+
+    const anotacoes = {
+      atrEntrada: {
+        type: "line",
+        yMin: entrada, yMax: entrada,
+        borderColor: corEntrada, borderWidth: 1.5, borderDash: [6, 4],
+        label: {
+          display: true,
+          content: [(comprado ? "▲" : "▼") + " ENTRADA  " + entrada.toFixed(dec)],
+          position: "end",
+          backgroundColor: corEntrada, color: "#0a0c0f",
+          font: { family: "Space Mono", size: 10, weight: "bold" },
+          padding: 4, borderRadius: 3,
+        }
+      },
+      atrAlvo: {
+        type: "line",
+        yMin: alvo, yMax: alvo,
+        borderColor: corAlvo, borderWidth: 1.5, borderDash: [2, 3],
+        label: {
+          display: true,
+          content: [(comprado ? "▲" : "▼") + " ALVO  " + alvo.toFixed(dec)],
+          position: "start",
+          backgroundColor: corAlvo, color: "#0a0c0f",
+          font: { family: "Space Mono", size: 10, weight: "bold" },
+          padding: 4, borderRadius: 3,
+        }
+      },
+      atrSaida: {
+        type: "line",
+        yMin: stop, yMax: stop,
+        borderColor: corSaida, borderWidth: 1.5, borderDash: [2, 3],
+        label: {
+          display: true,
+          content: [(comprado ? "▼" : "▲") + " SAÍDA (STOP)  " + stop.toFixed(dec)],
+          position: "start",
+          backgroundColor: corSaida, color: "#0a0c0f",
+          font: { family: "Space Mono", size: 10, weight: "bold" },
+          padding: 4, borderRadius: 3,
+        }
+      },
+      atrTendencia: {
+        type: "point",
+        xValue: ultimoX, yValue: preco,
+        pointStyle: "triangle",
+        rotation: comprado ? 0 : 180,
+        radius: 9,
+        backgroundColor: corDir === "buy" ? corAlvo : corSaida,
+        borderColor: "#0a0c0f", borderWidth: 1,
+      }
+    };
+
+    anotacoesATR = anotacoes;
+    aplicarAnotacoes();
+  }
+
+  // Junta as anotações do plano ATR com os marcadores dos sinais do EA e redesenha.
+  // Também é chamada ao trocar candle/linha, então as setas não somem mais nessa troca.
+  function aplicarAnotacoes(){
+    if(graficoAtual){
+      if(!graficoAtual.options.plugins.annotation) graficoAtual.options.plugins.annotation = {};
+      graficoAtual.options.plugins.annotation.annotations = Object.assign({}, anotacoesATR, anotacoesEA());
+      graficoAtual.update("none");
+    }
+    atualizarLinhaEA();
+  }
+
+  // ---- Sinais do EA (recebidos do painel de sinais via postMessage) ----
+  const FUSO_NAVEGADOR = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  const FUSO_EA_KEY = "ea_fuso_servidor_horas";
+  let anotacoesATR = {};
+  let sinaisEA = [];
+  let sinaisRecebidos = false;
+  let sinaisNoGrafico = 0;
+  const dentroDoPainel = window.parent !== window;
+
+  function fusoEA(){
+    const v = parseInt(localStorage.getItem(FUSO_EA_KEY), 10);
+    return isNaN(v) ? 2 : v; // padrão UTC+2, o mais comum em servidores MT5
+  }
+  function mudarFusoEA(){
+    localStorage.setItem(FUSO_EA_KEY, document.getElementById("selectFusoEA").value);
+    aplicarAnotacoes();
+  }
+  document.getElementById("selectFusoEA").value = String(fusoEA());
+
+  function escHtml(v){
+    return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  function numEA(v){
+    const n = Number(String(v ?? "").replace(",", "."));
+    return (v === "" || v == null || isNaN(n)) ? NaN : n;
+  }
+  function normSimbolo(s){ return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  // "BTCUSDm", "BTCUSD.r", "BTC/USD" → todos batem com o ativo BTCUSD do console
+  function mesmoAtivo(simboloEA, item){ return normSimbolo(simboloEA).startsWith(normSimbolo(item.id)); }
+
+  // Horário do EA: aceita "2026.12.07 14:30[:ss]", "2026-12-07 14:30", "07/12/2026 14:30"
+  // (hora do servidor da corretora, convertida pelo fuso escolhido) ou ISO com fuso (usado como está).
+  function parseHorarioEA(h){
+    const s = String(h ?? "").trim();
+    if(!s) return NaN;
+    if(/T.*(Z|[+-]\d{2}:?\d{2})$/.test(s)) return Date.parse(s);
+    let a, mo, d, hh, mi, ss;
+    let m = s.match(/^(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if(m){ [a, mo, d, hh, mi, ss] = m.slice(1); }
+    else {
+      m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if(!m) return NaN;
+      [d, mo, a, hh, mi, ss] = m.slice(1);
+    }
+    return Date.UTC(+a, +mo - 1, +d, +hh, +mi, +(ss || 0)) - fusoEA() * 3600000;
+  }
+  function resultadoEA(status){
+    const m = String(status ?? "").match(/USD\s*([+-]?\d+(?:[.,]\d+)?)/i);
+    return m ? parseFloat(m[1].replace(",", ".")) : null;
+  }
+
+  function sinaisDoAtivo(){
+    return sinaisEA
+      .filter(r => mesmoAtivo(r["Ativo"], estado.ativo))
+      .map(r => ({
+        t: parseHorarioEA(r["Horario"]),
+        horario: String(r["Horario"] ?? ""),
+        acao: String(r["Acao"] ?? "").toUpperCase(),
+        preco: numEA(r["Preco"]),
+        res: resultadoEA(r["Status"]),
+        linha: r._linhaPlanilha || 0,
+      }))
+      .filter(s => !isNaN(s.t) && s.preco > 0)
+      .sort((x, y) => x.t - y.t || x.linha - y.linha);
+  }
+
+  function duracaoCandleMs(){
+    const m = estado.timeframe.interval.match(/^(\d+)(min|h|day|week)$/);
+    if(!m) return 0;
+    const base = { min: 60e3, h: 3600e3, day: 86400e3, week: 604800e3 }[m[2]];
+    return +m[1] * base * (estado.timeframe.agrupar || 1);
+  }
+
+  function anotacoesEA(){
+    const out = {};
+    sinaisNoGrafico = 0;
+    if(!ultimoResultado || !ultimoResultado.valores.length) return out;
+    const v = ultimoResultado.valores;
+    const ini = new Date(v[0].datetime).getTime();
+    const fim = new Date(v[v.length - 1].datetime).getTime() + duracaoCandleMs();
+    sinaisDoAtivo().forEach((s, i) => {
+      if(s.t < ini || s.t > fim) return;
+      sinaisNoGrafico++;
+      let cor, estilo, rot = 0, raio = 6;
+      if(s.acao === "COMPRA"){ cor = "#39d98a"; estilo = "triangle"; }
+      else if(s.acao === "VENDA"){ cor = "#ff5c5c"; estilo = "triangle"; rot = 180; }
+      else { cor = s.res === null ? "#7a828f" : (s.res >= 0 ? "#39d98a" : "#ff5c5c"); estilo = "rectRot"; raio = 5; }
+      out["ea" + i] = {
+        type: "point", xValue: s.t, yValue: s.preco,
+        pointStyle: estilo, rotation: rot, radius: raio,
+        backgroundColor: cor, borderColor: "#d7dbe0", borderWidth: 1.5,
+      };
+    });
+    return out;
+  }
+
+  function atualizarLinhaEA(){
+    const el = document.getElementById("eaResumo");
+    if(!dentroDoPainel){ el.textContent = "Abra o console pela aba do painel de sinais para ver os sinais do EA."; return; }
+    if(!sinaisRecebidos){ el.textContent = "Sinais do EA: aguardando o painel…"; return; }
+    const doAtivo = sinaisDoAtivo();
+    if(!doAtivo.length){
+      const recente = sinaisEA.slice().sort((a, b) => (b._linhaPlanilha || 0) - (a._linhaPlanilha || 0))[0];
+      let msg = `Nenhum sinal do EA em ${escHtml(estado.ativo.label)}.`;
+      if(recente){
+        const item = [...FOREX, ...CRIPTO, ...B3].find(x => !x.locked && mesmoAtivo(recente["Ativo"], x));
+        if(item) msg += ` <button class="btn btn-ghost btn-mini" onclick="selecionarAtivo('${item.id}')">Ver ${escHtml(item.label)}</button>`;
+        else msg += ` O EA opera ${escHtml(recente["Ativo"])}, que não está na lista do console.`;
+      }
+      el.innerHTML = msg;
+      return;
+    }
+    const dec = ultimoResultado ? ultimoResultado.dec : 4;
+    const ult = doAtivo[doAtivo.length - 1];
+    el.textContent = `Sinais do EA em ${estado.ativo.label}: ${doAtivo.length} (${sinaisNoGrafico} no período do gráfico) · último: ${ult.acao} ${ult.horario} @ ${ult.preco.toFixed(dec)}`;
+  }
+
+  window.addEventListener("message", e => {
+    if(e.source !== window.parent || !e.data || e.data.tipo !== "sinais-ea") return;
+    sinaisEA = Array.isArray(e.data.dados) ? e.data.dados : [];
+    sinaisRecebidos = true;
+    aplicarAnotacoes();
+  });
+  if(dentroDoPainel) window.parent.postMessage({ tipo: "console-pronto" }, "*");
+
+  function montarPlano(preco, dec, valores, atr, rsi, atrApi, atrLocal){
+    const ticketEl = document.getElementById("ticket");
+    const tfEchoEl = document.getElementById("tfEcho");
+    tfEchoEl.innerText = estado.ativo.label + " · " + estado.timeframe.label;
+
+    if(!preco){
+      ticketEl.innerHTML = `<div class="ticket-row"><span class="k">Sem dados suficientes para gerar plano.</span></div>`;
+      return;
+    }
+
+    // Tendência: compara preço atual com o fechamento de N períodos atrás
+    const janela = Math.min(5, Math.max(1, valores.length - 1));
+    const referencia = valores.length > janela ? parseFloat(valores[valores.length - 1 - janela].close) : preco;
+    const tendenciaAlta = preco >= referencia;
+
+    // Unidade de risco: ATR real quando disponível; senão cai num fallback percentual (1% do preço)
+    // deixando isso explícito na ficha, pra você nunca confundir os dois modos.
+    const usandoAtr = typeof atr === "number" && !isNaN(atr) && atr > 0;
+    const unidade = usandoAtr ? atr : preco * 0.01;
+
+    let entrada, stop, alvo, direcao, corDir;
+    if(tendenciaAlta){
+      direcao = "COMPRA"; corDir = "buy";
+      entrada = preco + unidade * ATR_CONFIG.entradaMult;
+      stop = preco - unidade * ATR_CONFIG.stopMult;
+      alvo = preco + unidade * ATR_CONFIG.alvoMult;
+    } else {
+      direcao = "VENDA"; corDir = "sell";
+      entrada = preco - unidade * ATR_CONFIG.entradaMult;
+      stop = preco + unidade * ATR_CONFIG.stopMult;
+      alvo = preco - unidade * ATR_CONFIG.alvoMult;
+    }
+
+    const rr = (ATR_CONFIG.alvoMult / ATR_CONFIG.stopMult).toFixed(2);
+
+    const temRsi = typeof rsi === "number" && !isNaN(rsi);
+    let notaRsi = "";
+    if(temRsi){
+      const statusRsi = rsi >= 70 ? "sobrecomprado" : (rsi <= 30 ? "sobrevendido" : "neutro");
+      const corRsi = rsi >= 70 ? "sell" : (rsi <= 30 ? "buy" : "");
+      notaRsi = `<div class="ticket-row"><span class="k">RSI (14)</span><span class="v ${corRsi}">${rsi.toFixed(1)} · ${statusRsi}</span></div>`;
+    }
+
+    // Comparação ATR da API (Twelve Data) vs. ATR calculado localmente (Wilder) —
+    // mostra o quão precisa está a nossa réplica do indicador oficial.
+    let notaAtrCompare = "";
+    const temAmbosAtr = typeof atrApi === "number" && !isNaN(atrApi) && typeof atrLocal === "number" && !isNaN(atrLocal);
+    if(temAmbosAtr){
+      const diffPct = Math.abs(atrApi - atrLocal) / atrApi * 100;
+      const corDiff = diffPct < 1 ? "buy" : (diffPct < 5 ? "" : "sell");
+      notaAtrCompare = `<div class="ticket-row"><span class="k">ATR local vs Twelve Data</span><span class="v ${corDiff}">${atrLocal.toFixed(dec)} vs ${atrApi.toFixed(dec)} (Δ ${diffPct.toFixed(2)}%)</span></div>`;
+    } else if(typeof atrLocal === "number" && !isNaN(atrLocal) && !usandoAtr){
+      notaAtrCompare = `<div class="ticket-row"><span class="k" style="color:var(--text-dim)">ATR local (Wilder, fallback)</span><span class="v">${atrLocal.toFixed(dec)}</span></div>`;
+    }
+
+    ticketEl.innerHTML = `
+      <div class="ticket-row"><span class="k">Direção</span><span class="v ${corDir}">${direcao}</span></div>
+      <div class="ticket-row"><span class="k">Preço ref.</span><span class="v">${preco.toFixed(dec)}</span></div>
+      <div class="ticket-row"><span class="k">${usandoAtr ? "ATR (14)" : "Unidade (fallback 1%)"}</span><span class="v">${unidade.toFixed(dec)}</span></div>
+      <div class="ticket-row"><span class="k">Entrada</span><span class="v">${entrada.toFixed(dec)}</span></div>
+      <div class="ticket-row"><span class="k">Stop</span><span class="v">${stop.toFixed(dec)}</span></div>
+      <div class="ticket-row"><span class="k">Alvo</span><span class="v">${alvo.toFixed(dec)}</span></div>
+      <div class="ticket-row"><span class="k">Risco/Retorno</span><span class="v">1 : ${rr}</span></div>
+      ${notaRsi}
+      ${notaAtrCompare}
+      ${!usandoAtr && !(typeof atrLocal === "number" && !isNaN(atrLocal)) ? '<div class="ticket-row"><span class="k" style="color:var(--red)">ATR indisponível — usando fallback percentual</span></div>' : ''}
+    `;
+
+    // Desenha as setas de entrada / alvo / saída sobre o gráfico, na direção da tendência
+    if(valores && valores.length){
+      const ultimoX = new Date(valores[valores.length - 1].datetime).getTime();
+      desenharSetasATR({ entrada, stop, alvo, direcao, corDir, dec, ultimoX, preco });
+    }
+  }
+
+  async function montarTrade(){
+    const resultado = await carregarDados();
+    if(resultado){
+      montarPlano(resultado.preco, resultado.dec, resultado.valores, resultado.atr, resultado.rsi, resultado.atrApi, resultado.atrLocal);
+    } else {
+      montarPlano(null);
+    }
+  }
+
+  // ---- Init ----
+  renderChips();
+  renderTfButtons();
+  renderModoGraficoButtons();
+  atualizarStatusChave();
+  if(getChave()){ montarTrade(); }
+</script>
+</body>
+</html>
